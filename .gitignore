@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+/release-artifacts
+.codex-worktrees/
+.ace-tool/
+.artifacts/
+release-local
+CLAUDE.md
+.claude.github/workflows/release.yml
+
+# AI workflow local-only state
+.claude/settings.local.json
+.codex/hooks/__pycache__/
+.trellis/.developer
+.trellis/.current-task
+.trellis/.ralph-state.json
+.trellis/.agents/
+.trellis/.agent-log
+.trellis/.session-id
+.trellis/.plan-log
+.trellis/*.tmp
+.trellis/*.new
+.trellis/.backup-*/
+.flynncoding/
+.omx/
+
+.specstory/
+.superpowers/
+
+# Windows reserved artifact
+nul

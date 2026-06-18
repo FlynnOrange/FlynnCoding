@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-06-13T05:51:57.796Z",
+  "source": "cold-start",
+  "metrics": [
+    {
+      "scenario": "S-CS-COLD",
+      "metric": "bundleSizeMain",
+      "value": 1052527,
+      "unit": "bytes-gzip",
+      "notes": "App-DQ2N5_ml.js"
+    },
+    {
+      "scenario": "S-CS-COLD",
+      "metric": "bundleSizeVendor",
+      "value": 741554,
+      "unit": "bytes-gzip",
+      "notes": "subset-shared.chunk-BqJAHzmS.js"
+    },
+    {
+      "scenario": "S-CS-COLD",
+      "metric": "firstPaintMs",
+      "value": null,
+      "unit": "ms",
+      "unsupportedReason": "Tauri/webview startup marker snapshot was not provided; bundle baseline is recorded."
+    },
+    {
+      "scenario": "S-CS-COLD",
+      "metric": "firstInteractiveMs",
+      "value": null,
+      "unit": "ms",
+      "unsupportedReason": "Tauri/webview startup marker snapshot was not provided; bundle baseline is recorded."
+    }
+  ],
+  "notes": [
+    "platform=darwin",
+    "startupMarkers=missing"
+  ]
+}

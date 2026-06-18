@@ -1,0 +1,61 @@
+{
+  "id": "fix-workspace-folder-open-performance",
+  "name": "fix-workspace-folder-open-performance",
+  "title": "Fix workspace folder open performance",
+  "description": "",
+  "status": "completed",
+  "dev_type": "backend",
+  "scope": "workspace",
+  "package": null,
+  "priority": "P2",
+  "creator": "chenxiangning",
+  "assignee": "chenxiangning",
+  "createdAt": "2026-05-29",
+  "completedAt": "2026-05-29",
+  "branch": "feature/v0.5.4",
+  "base_branch": "feature/v0.5.4",
+  "worktree_path": null,
+  "current_phase": 6,
+  "next_action": [
+    {
+      "phase": 1,
+      "action": "brainstorm"
+    },
+    {
+      "phase": 2,
+      "action": "research"
+    },
+    {
+      "phase": 3,
+      "action": "implement"
+    },
+    {
+      "phase": 4,
+      "action": "check"
+    },
+    {
+      "phase": 5,
+      "action": "update-spec"
+    },
+    {
+      "phase": 6,
+      "action": "record-session"
+    }
+  ],
+  "commit": "bb510fc7b9675cb91bc6fbb47e139802348ab17c",
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "openspec/changes/archive/2026-05-29-fix-workspace-folder-open-performance/",
+    "openspec/specs/workspace-filetree-progressive-scan-protocol/spec.md",
+    "openspec/specs/workspace-session-folder-tree/spec.md",
+    "src-tauri/src/workspaces/commands.rs",
+    "src-tauri/src/bin/flynncoding_daemon/file_access.rs",
+    "src-tauri/src/session_management.rs",
+    "src-tauri/src/shared/workspaces_core.rs"
+  ],
+  "notes": "Implementation and OpenSpec archive were completed in commit bb510fc7b9675cb91bc6fbb47e139802348ab17c. Archive tasks show workspace listing and directory-child scans moved behind blocking-task boundaries, daemon file-access listing parity, remote session-folder forwarding, non-macOS GUI open compatibility, focused Rust validation, and strict OpenSpec validation completed.",
+  "meta": {}
+}

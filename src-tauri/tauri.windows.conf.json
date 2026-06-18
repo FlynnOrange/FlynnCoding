@@ -1,0 +1,13 @@
+{
+  "app": {
+    "windows": []
+  },
+  "bundle": {
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      }
+    }
+  }
+}
