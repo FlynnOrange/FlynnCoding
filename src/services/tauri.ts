@@ -262,20 +262,26 @@ export type {
 export {
   addClaudeProvider,
   addCodexProvider,
+  addUnifiedProvider,
   deleteClaudeProvider,
   deleteCodexProvider,
+  deleteUnifiedProvider,
   getClaudeAlwaysThinkingEnabled,
   getClaudeProviders,
   getCodexProviders,
   getCurrentClaudeConfig,
   getGeminiVendorPreflight,
   getGeminiVendorSettings,
+  getUnifiedProviders,
+  probeUnifiedProviderModels,
   saveGeminiVendorSettings,
   setClaudeAlwaysThinkingEnabled,
   switchClaudeProvider,
   switchCodexProvider,
+  switchUnifiedProvider,
   updateClaudeProvider,
   updateCodexProvider,
+  updateUnifiedProvider,
 } from "./tauri/vendors";
 export type { GeminiVendorPreflightCheck, GeminiVendorPreflightResult, GeminiVendorSettings } from "./tauri/vendors";
 export {

@@ -3,6 +3,8 @@ import type {
   ClaudeCurrentConfig as VendorClaudeCurrentConfig,
   CodexProviderConfig as VendorCodexProviderConfig,
   ProviderConfig as VendorProviderConfig,
+  UnifiedProviderConfig as VendorUnifiedProviderConfig,
+  UnifiedProviderModel as VendorUnifiedProviderModel,
 } from "../../features/vendors/types";
 
 export async function getClaudeProviders(): Promise<VendorProviderConfig[]> {
@@ -96,4 +98,46 @@ export async function saveGeminiVendorSettings(
 
 export async function getGeminiVendorPreflight(): Promise<GeminiVendorPreflightResult> {
   return invoke<GeminiVendorPreflightResult>("vendor_gemini_preflight");
+}
+
+// ==================== Unified Provider ====================
+
+export async function getUnifiedProviders(): Promise<VendorUnifiedProviderConfig[]> {
+  return invoke<VendorUnifiedProviderConfig[]>("vendor_get_unified_providers");
+}
+
+export async function addUnifiedProvider(
+  provider: VendorUnifiedProviderConfig,
+): Promise<void> {
+  return invoke("vendor_add_unified_provider", { provider });
+}
+
+export async function updateUnifiedProvider(
+  id: string,
+  updates: VendorUnifiedProviderConfig,
+): Promise<void> {
+  return invoke("vendor_update_unified_provider", { id, updates });
+}
+
+export async function deleteUnifiedProvider(id: string): Promise<void> {
+  return invoke("vendor_delete_unified_provider", { id });
+}
+
+export async function probeUnifiedProviderModels(
+  baseUrl: string,
+  apiKey: string,
+  apiFormat: string,
+): Promise<VendorUnifiedProviderModel[]> {
+  return invoke<VendorUnifiedProviderModel[]>("vendor_probe_unified_provider_models", {
+    baseUrl,
+    apiKey,
+    apiFormat,
+  });
+}
+
+export async function switchUnifiedProvider(
+  id: string,
+  engine: string,
+): Promise<void> {
+  return invoke("vendor_switch_unified_provider", { id, engine });
 }

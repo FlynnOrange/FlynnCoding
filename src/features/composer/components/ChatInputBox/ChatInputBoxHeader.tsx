@@ -54,7 +54,7 @@ export function ChatInputBoxHeader({
   models?: ModelInfo[];
   modelGroups?: ProviderModelGroup[];
   onModelSelect?: (modelId: string) => void;
-  onProviderModelSelect?: (providerId: ProviderId, modelId: string) => void;
+  onProviderModelSelect?: (providerId: ProviderId, modelId: string, groupId?: string) => void;
   onAddModel?: () => void;
   onRefreshModelConfig?: () => Promise<void> | void;
   isModelConfigRefreshing?: boolean;

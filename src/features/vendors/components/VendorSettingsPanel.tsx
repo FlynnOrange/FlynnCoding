@@ -2,12 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import LayoutList from "lucide-react/dist/esm/icons/layout-list";
 import PackagePlus from "lucide-react/dist/esm/icons/package-plus";
+import Settings from "lucide-react/dist/esm/icons/settings";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
 import type { CodexCustomModel, CodexProviderConfig, VendorTab } from "../types";
 import { STORAGE_KEYS, validateCodexCustomModels } from "../types";
 import type { AppSettings, CodexUnifiedExecExternalStatus } from "../../../types";
 import { useProviderManagement } from "../hooks/useProviderManagement";
 import { useCodexProviderManagement } from "../hooks/useCodexProviderManagement";
 import { usePluginModels } from "../hooks/usePluginModels";
+import { useUnifiedProviderManagement } from "../hooks/useUnifiedProviderManagement";
 import { ProviderList } from "./ProviderList";
 import { CodexProviderList } from "./CodexProviderList";
 import { ProviderDialog } from "./ProviderDialog";
@@ -17,6 +21,8 @@ import { CustomModelDialog } from "./CustomModelDialog";
 import { CurrentClaudeConfigCard } from "./CurrentClaudeConfigCard";
 import { CurrentCodexGlobalConfigCard } from "./CurrentCodexGlobalConfigCard";
 import { GeminiVendorPanel } from "./GeminiVendorPanel";
+import { UnifiedProviderDialog } from "./UnifiedProviderDialog";
+import { UnifiedProviderList } from "./UnifiedProviderList";
 import {
   consumeVendorModelManagerRequest,
   VENDOR_MODEL_MANAGER_REQUEST_EVENT,
@@ -116,6 +122,8 @@ export function VendorSettingsPanel({
 
   const claude = useProviderManagement();
   const codex = useCodexProviderManagement();
+  const unified = useUnifiedProviderManagement();
+  const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
   const claudeModels = usePluginModels(STORAGE_KEYS.CLAUDE_CUSTOM_MODELS);
   const codexModels = usePluginModels(STORAGE_KEYS.CODEX_CUSTOM_MODELS);
   const geminiModels = usePluginModels(STORAGE_KEYS.GEMINI_CUSTOM_MODELS);
@@ -427,6 +435,45 @@ export function VendorSettingsPanel({
       <h3 className="vendor-section-title">{t("settings.vendorsTitle")}</h3>
       <p className="vendor-section-desc">{t("settings.vendorsDescription")}</p>
 
+      {/* Unified Quick Add section */}
+      <UnifiedProviderList
+        providers={unified.providers}
+        loading={unified.loading}
+        onAdd={unified.handleAddProvider}
+        onEdit={unified.handleEditProvider}
+        onDelete={unified.handleDeleteProvider}
+        onSwitch={unified.handleSwitchProvider}
+        currentClaudeId={claude.providers.find((p) => p.isActive)?.id}
+        currentCodexId={codex.codexProviders.find((p) => p.isActive)?.id}
+      />
+      <UnifiedProviderDialog
+        isOpen={unified.providerDialog.isOpen}
+        provider={unified.providerDialog.provider}
+        onClose={unified.handleCloseDialog}
+        onSave={unified.handleSaveProvider}
+      />
+      <DeleteConfirmDialog
+        isOpen={unified.deleteConfirm.isOpen}
+        providerName={unified.deleteConfirm.provider?.name ?? ""}
+        onConfirm={unified.confirmDeleteProvider}
+        onCancel={unified.cancelDeleteProvider}
+      />
+
+      {/* Advanced settings toggle */}
+      <div className="vendor-advanced-settings-toggle">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowAdvancedSettings((s) => !s)}
+        >
+          {showAdvancedSettings ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
+          <Settings aria-hidden />
+          {t("settings.vendor.unified.advancedSettings")}
+        </Button>
+      </div>
+
+      {showAdvancedSettings && (
       <Tabs
         value={activeTab}
         onValueChange={(value) => setActiveTab(value as VendorTab)}
@@ -762,6 +809,7 @@ export function VendorSettingsPanel({
         </TabsPanel>
 
       </Tabs>
+      )}
 
       <CustomModelDialog
         isOpen={modelDialogOpen}

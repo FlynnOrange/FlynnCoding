@@ -1,4 +1,5 @@
 import type { ModelInfo, ProviderId } from './types';
+import type { UnifiedProviderConfig } from '../../../vendors/types';
 import { AVAILABLE_PROVIDERS, CODEX_MODELS } from './types';
 import { STORAGE_KEYS, validateCodexCustomModels } from '../../types/provider';
 import { readClaudeCustomModelsFromStorage } from '../../../models/claudeCustomModels';
@@ -19,6 +20,7 @@ export type ModelStorageSnapshot = {
 
 export type ProviderModelGroup = {
   providerId: ProviderId;
+  groupId?: string;
   providerLabel: string;
   models: ModelInfo[];
   enabled: boolean;
@@ -249,6 +251,47 @@ function resolveProviderModels({
     return resolvedModels;
   }
   return [];
+}
+
+function providerEngineForUnifiedProvider(provider: UnifiedProviderConfig): ProviderId {
+  if (provider.apiFormat === 'anthropic') return 'claude';
+  if (provider.apiFormat === 'gemini') return 'gemini';
+  return 'codex';
+}
+
+function unifiedProviderModels(provider: UnifiedProviderConfig): ModelInfo[] {
+  const models = provider.models?.length
+    ? provider.models
+    : provider.model
+      ? [{ id: provider.model, label: provider.model, isDefault: true }]
+      : [];
+  return models.map((model) => ({
+    id: model.id,
+    label: model.label || model.id,
+    description: provider.baseUrl,
+  }));
+}
+
+export function resolveUnifiedProviderModelGroups({
+  unifiedProviders,
+  providerAvailability,
+}: {
+  unifiedProviders?: UnifiedProviderConfig[];
+  providerAvailability?: Partial<Record<ProviderId, boolean>>;
+}): ProviderModelGroup[] {
+  if (!unifiedProviders || unifiedProviders.length === 0) return [];
+  return unifiedProviders
+    .map((provider) => {
+      const providerId = providerEngineForUnifiedProvider(provider);
+      return {
+        providerId,
+        groupId: provider.id,
+        providerLabel: provider.name,
+        models: unifiedProviderModels(provider),
+        enabled: providerAvailability?.[providerId] ?? true,
+      };
+    })
+    .filter((group) => group.models.length > 0 && group.enabled);
 }
 
 export function resolveProviderModelGroups({

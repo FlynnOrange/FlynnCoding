@@ -13,7 +13,7 @@ interface ModelSelectProps {
   providerLabel?: string;
   triggerVariant?: 'default' | 'readiness';
   modelGroups?: ProviderModelGroup[];
-  onProviderModelChange?: (providerId: ProviderId, modelId: string) => void;
+  onProviderModelChange?: (providerId: ProviderId, modelId: string, groupId?: string) => void;
   onAddModel?: () => void;  // Navigate to model management
   onRefreshConfig?: () => Promise<void> | void; // Refresh current provider config
   isRefreshingConfig?: boolean;
@@ -133,9 +133,9 @@ export const ModelSelect = ({
     setIsOpen(false);
   }, [onChange]);
 
-  const handleGroupedSelect = useCallback((providerId: ProviderId, modelId: string) => {
+  const handleGroupedSelect = useCallback((providerId: ProviderId, modelId: string, groupId?: string) => {
     if (onProviderModelChange) {
-      onProviderModelChange(providerId, modelId);
+      onProviderModelChange(providerId, modelId, groupId);
     } else {
       onChange(modelId);
     }
@@ -239,7 +239,7 @@ export const ModelSelect = ({
           {hasGroupedModels ? (
             <div className="selector-model-groups">
               {modelGroups!.map((group, groupIndex) => (
-                <div key={group.providerId} className="selector-model-group">
+                <div key={group.groupId ?? group.providerId} className="selector-model-group">
                   {groupIndex > 0 && <div className="selector-model-group-divider" />}
                   <div className="selector-model-group-title">
                     <span>{group.providerLabel}</span>
@@ -250,7 +250,7 @@ export const ModelSelect = ({
                       <div
                         key={`${group.providerId}:${model.id}`}
                         className={`selector-option selector-option--model-compact ${isSelected ? 'selected' : ''}`}
-                        onClick={() => handleGroupedSelect(group.providerId, model.id)}
+                        onClick={() => handleGroupedSelect(group.providerId, model.id, group.groupId)}
                       >
                         <ModelIcon provider={group.providerId} size={18} />
                         <span className="selector-model-label">{getModelLabel(model)}</span>

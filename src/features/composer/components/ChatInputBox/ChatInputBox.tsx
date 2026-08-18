@@ -80,6 +80,7 @@ import {
   resolveAvailableModels,
   resolveModelConfigProvider,
   resolveProviderModelGroups,
+  resolveUnifiedProviderModelGroups,
   type ModelStorageSnapshot,
 } from './modelOptions.js';
 import type { CommitSnapshotOptions, UndoRedoSnapshot } from './hooks/useUndoRedoHistory.js';
@@ -87,6 +88,8 @@ import { perfTimer } from '../../utils/debug.js';
 import { DEBOUNCE_TIMING } from '../../constants/performance.js';
 import { requestPromptCreation } from '../../../prompts/promptEvents';
 import { recordPromptUsage } from '../../../prompts/promptUsage';
+import { getUnifiedProviders, switchUnifiedProvider } from '../../../../services/tauri';
+import type { UnifiedProviderConfig } from '../../../vendors/types';
 import './styles.css';
 
 const INCREMENTAL_UNDO_REDO_ENABLED = true;
@@ -330,6 +333,26 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       };
     }, []);
 
+    const [unifiedProviders, setUnifiedProviders] = useState<UnifiedProviderConfig[]>([]);
+
+    useEffect(() => {
+      let cancelled = false;
+      void getUnifiedProviders()
+        .then((providers) => {
+          if (!cancelled) {
+            setUnifiedProviders(providers);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setUnifiedProviders([]);
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, []);
+
     const availableModels = useMemo(
       () => resolveAvailableModels({
         currentProvider,
@@ -340,16 +363,25 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       [currentProvider, modelStorageSnapshot, models, selectedModel],
     );
     const providerModelGroups = useMemo(
-      () => resolveProviderModelGroups({
-        currentProvider,
-        models,
-        selectedModel,
-        modelStorageSnapshot,
-        providerAvailability,
-        resolveProviderLabel: (providerId, fallbackLabel) =>
-          t(`providers.${providerId}.label`, { defaultValue: fallbackLabel }),
-      }),
-      [currentProvider, modelStorageSnapshot, models, providerAvailability, selectedModel, t],
+      () => {
+        const supplierGroups = resolveUnifiedProviderModelGroups({
+          unifiedProviders,
+          providerAvailability,
+        });
+        if (supplierGroups.length > 0) {
+          return supplierGroups;
+        }
+        return resolveProviderModelGroups({
+          currentProvider,
+          models,
+          selectedModel,
+          modelStorageSnapshot,
+          providerAvailability,
+          resolveProviderLabel: (providerId, fallbackLabel) =>
+            t(`providers.${providerId}.label`, { defaultValue: fallbackLabel }),
+        });
+      },
+      [currentProvider, modelStorageSnapshot, models, providerAvailability, selectedModel, t, unifiedProviders],
     );
 
     // Flag to track if we're updating from external value
@@ -1277,7 +1309,12 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       [onModelSelect]
     );
     const handleProviderModelSelect = useCallback(
-      (providerId: ProviderId, modelId: string) => {
+      (providerId: ProviderId, modelId: string, groupId?: string) => {
+        if (groupId) {
+          void switchUnifiedProvider(groupId, providerId).catch((error: unknown) => {
+            console.warn('Failed to switch unified provider runtime', error);
+          });
+        }
         if (providerId !== currentProvider) {
           onProviderSelect?.(providerId);
         }

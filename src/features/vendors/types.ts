@@ -134,6 +134,133 @@ export interface ClaudeProviderPreset {
   env: Record<string, string>;
 }
 
+// ============ Unified Provider ============
+
+export type UnifiedEngine = "claude" | "codex" | "gemini";
+
+export type UnifiedProviderApiFormat =
+  | "anthropic"
+  | "openai-responses"
+  | "openai-chat"
+  | "gemini";
+
+export interface UnifiedProviderModel {
+  id: string;
+  label?: string;
+  isDefault?: boolean;
+}
+
+export interface UnifiedProviderConfig {
+  id: string;
+  name: string;
+  presetId?: string;
+  apiKey: string;
+  baseUrl: string;
+  apiFormat: UnifiedProviderApiFormat;
+  models: UnifiedProviderModel[];
+  createdAt?: number;
+  /** Legacy compatibility fields. New supplier UI does not expose these. */
+  model?: string;
+  engines?: UnifiedEngine[];
+  claudeRoleMapping?: {
+    sonnet?: string;
+    opus?: string;
+    haiku?: string;
+  };
+  codexConfigTomlOverride?: string;
+  codexAuthJsonOverride?: string;
+}
+
+export interface UnifiedProviderPreset {
+  id: string;
+  nameKey: string;
+  baseUrl: string;
+  apiFormat: UnifiedProviderApiFormat;
+  defaultModel: string;
+  models: string[];
+  engines: UnifiedEngine[];
+  /** Codex base URL may differ (e.g. no /anthropic suffix) */
+  codexBaseUrl?: string;
+}
+
+export const UNIFIED_PROVIDER_PRESETS: UnifiedProviderPreset[] = [
+  {
+    id: "custom",
+    nameKey: "settings.vendor.presets.custom",
+    baseUrl: "",
+    apiFormat: "openai-responses",
+    defaultModel: "",
+    models: [],
+    engines: ["claude", "codex"],
+  },
+  {
+    id: "deepseek",
+    nameKey: "settings.vendor.presets.deepseek",
+    baseUrl: "https://api.deepseek.com/anthropic",
+    apiFormat: "anthropic",
+    defaultModel: "deepseek-v4-pro",
+    models: ["deepseek-v4-pro", "deepseek-v4-flash", "DeepSeek-V3.2"],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://api.deepseek.com",
+  },
+  {
+    id: "zhipu",
+    nameKey: "settings.vendor.presets.zhipu",
+    baseUrl: "https://open.bigmodel.cn/api/anthropic",
+    apiFormat: "anthropic",
+    defaultModel: "glm-4.7",
+    models: ["glm-4.7", "glm-4.6", "GLM-5.3", "GLM-5.2", "GLM-5-Turbo"],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://open.bigmodel.cn/api/paas/v4",
+  },
+  {
+    id: "kimi",
+    nameKey: "settings.vendor.presets.kimi",
+    baseUrl: "https://api.moonshot.cn/anthropic",
+    apiFormat: "anthropic",
+    defaultModel: "kimi-k2.5",
+    models: ["kimi-k2.5", "kimi-k2"],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://api.moonshot.cn/v1",
+  },
+  {
+    id: "minimax",
+    nameKey: "settings.vendor.presets.minimax",
+    baseUrl: "https://api.minimaxi.com/anthropic",
+    apiFormat: "anthropic",
+    defaultModel: "MiniMax-M2.1",
+    models: ["MiniMax-M2.1", "MiniMax-M2"],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://api.minimaxi.com/v1",
+  },
+  {
+    id: "qwen",
+    nameKey: "settings.vendor.presets.qwen",
+    baseUrl: "https://dashscope.aliyuncs.com/apps/anthropic",
+    apiFormat: "anthropic",
+    defaultModel: "qwen3-max",
+    models: ["qwen3-max", "qwen3-coder-plus", "qwen-plus"],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  },
+  {
+    id: "openrouter",
+    nameKey: "settings.vendor.presets.openrouter",
+    baseUrl: "https://openrouter.ai/api",
+    apiFormat: "anthropic",
+    defaultModel: "anthropic/claude-sonnet-4.5",
+    models: [
+      "anthropic/claude-sonnet-4.5",
+      "anthropic/claude-opus-4.5",
+      "anthropic/claude-haiku-4.5",
+      "deepseek/deepseek-chat",
+      "google/gemini-2.5-pro",
+    ],
+    engines: ["claude", "codex"],
+    codexBaseUrl: "https://openrouter.ai/api/v1",
+  },
+];
+
 export const CLAUDE_PROVIDER_PRESETS: ClaudeProviderPreset[] = [
   {
     id: "custom",

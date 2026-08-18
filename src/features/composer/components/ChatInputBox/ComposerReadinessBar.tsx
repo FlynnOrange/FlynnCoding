@@ -23,7 +23,7 @@ type ComposerReadinessBarProps = {
   modelGroups?: ProviderModelGroup[];
   currentProvider?: string;
   onModelSelect?: (modelId: string) => void;
-  onProviderModelSelect?: (providerId: ProviderId, modelId: string) => void;
+  onProviderModelSelect?: (providerId: ProviderId, modelId: string, groupId?: string) => void;
   onAddModel?: () => void;
   onRefreshModelConfig?: () => Promise<void> | void;
   isModelConfigRefreshing?: boolean;

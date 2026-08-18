@@ -374,6 +374,13 @@ pub(crate) fn invoke_handler(
         crate::vendors::vendor_get_gemini_settings,
         crate::vendors::vendor_save_gemini_settings,
         crate::vendors::vendor_gemini_preflight,
+        // Unified providers
+        crate::vendors::vendor_get_unified_providers,
+        crate::vendors::vendor_probe_unified_provider_models,
+        crate::vendors::vendor_add_unified_provider,
+        crate::vendors::vendor_update_unified_provider,
+        crate::vendors::vendor_delete_unified_provider,
+        crate::vendors::vendor_switch_unified_provider,
         // Open paths
         crate::get_pending_open_paths
     ]
