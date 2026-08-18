@@ -51,3 +51,8 @@ CLAUDE.md
 
 # Windows reserved artifact
 nul
+
+# Local agent runtime cache
+.codex-run/
+claude-keysmith/
+devin-keysmith/
