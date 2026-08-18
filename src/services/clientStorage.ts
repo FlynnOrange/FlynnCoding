@@ -11,10 +11,40 @@ const cache: Partial<Record<ClientStoreName, Record<string, unknown>>> = {};
 let preloaded = false;
 
 const WRITE_DEBOUNCE_MS = 300;
+const APP_STORE_DIAGNOSTIC_ENTRY_LIMITS: Record<string, number> = {
+  "diagnostics.rendererLifecycleLog": 300,
+  "diagnostics.threadSessionLog": 100,
+};
 const pendingTimers: Partial<Record<ClientStoreName, ReturnType<typeof setTimeout>>> = {};
 const dirtyKeys: Partial<Record<ClientStoreName, Set<string>>> = {};
 const pendingFullReplace: Partial<Record<ClientStoreName, boolean>> = {};
 const writeChainByStore: Partial<Record<ClientStoreName, Promise<void>>> = {};
+
+function trimArrayValue(value: unknown, limit: number): unknown {
+  if (!Array.isArray(value) || value.length <= limit) {
+    return value;
+  }
+  return value.slice(Math.max(0, value.length - limit));
+}
+
+function trimStartupHeavyStoreData(
+  store: ClientStoreName,
+  data: Record<string, unknown>,
+): Record<string, unknown> {
+  if (store !== "app") {
+    return data;
+  }
+  let nextData: Record<string, unknown> | null = null;
+  for (const [key, limit] of Object.entries(APP_STORE_DIAGNOSTIC_ENTRY_LIMITS)) {
+    const currentValue = data[key];
+    const nextValue = trimArrayValue(currentValue, limit);
+    if (nextValue !== currentValue) {
+      nextData = nextData ? nextData : { ...data };
+      nextData[key] = nextValue;
+    }
+  }
+  return nextData ?? data;
+}
 
 export async function preloadClientStores(): Promise<void> {
   if (preloaded) {
@@ -28,12 +58,18 @@ export async function preloadClientStores(): Promise<void> {
           { store },
         );
         const normalized = normalizeClientStoreSnapshot(raw);
+        const normalizedData = trimStartupHeavyStoreData(store, normalized.data);
         if (normalized.recoveryReason) {
           queueMicrotask(() => {
-            writeClientStoreData(store, normalized.data, { immediate: true });
+            writeClientStoreData(store, normalizedData, { immediate: true });
           });
         }
-        return [store, normalized.data] as const;
+        if (normalizedData !== normalized.data) {
+          queueMicrotask(() => {
+            writeClientStoreData(store, normalizedData);
+          });
+        }
+        return [store, normalizedData] as const;
       } catch {
         return [store, {}] as const;
       }

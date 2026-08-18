@@ -16,7 +16,7 @@ export type RendererDiagnosticEntry = {
 
 const RENDERER_DIAGNOSTICS_KEY = "diagnostics.rendererLifecycleLog";
 const MAX_RENDERER_DIAGNOSTICS = 200;
-const MAX_PERF_ENTRIES = 1000;
+const MAX_PERF_ENTRIES = 200;
 const EARLY_RENDERER_DIAGNOSTICS_STORAGE_KEY = "flynncoding.bootstrapRendererDiagnostics";
 const DEFAULT_BLANK_WATCHDOG_INTERVAL_MS = 1_500;
 const DEFAULT_BLANK_WATCHDOG_MIN_CONSECUTIVE_SAMPLES = 2;

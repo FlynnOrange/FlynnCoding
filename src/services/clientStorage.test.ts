@@ -1,11 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 
 describe("clientStorage", () => {
   beforeEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
     vi.resetModules();
     vi.unmock("./clientStorage");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("hydrates legacy object stores and rewrites schema metadata immediately", async () => {
@@ -83,6 +88,55 @@ describe("clientStorage", () => {
       "client_store_write",
       expect.objectContaining({ data: { __schemaVersion: 1 } }),
     );
+  });
+
+  it("trims startup-heavy app diagnostics during preload and rewrites compact data", async () => {
+    const invokeMock = vi.mocked(invoke);
+    const storage = await import("./clientStorage");
+    storage.resetClientStorageForTests();
+    invokeMock.mockImplementation(async (command, payload) => {
+      const args =
+        payload && typeof payload === "object" && !Array.isArray(payload)
+          ? (payload as Record<string, unknown>)
+          : null;
+      if (command === "client_store_read" && args?.store === "app") {
+        return {
+          __schemaVersion: 1,
+          "diagnostics.rendererLifecycleLog": Array.from({ length: 350 }, (_, index) => ({
+            timestamp: index,
+          })),
+          "diagnostics.threadSessionLog": Array.from({ length: 120 }, (_, index) => ({
+            timestamp: index,
+          })),
+          openWorkspaceApp: "cursor",
+        };
+      }
+      if (command === "client_store_read") {
+        return null;
+      }
+      return null;
+    });
+
+    await storage.preloadClientStores();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    const appStore = storage.getClientStoreFullSync<Record<string, unknown>>("app");
+    expect(appStore?.["diagnostics.rendererLifecycleLog"]).toHaveLength(300);
+    expect(appStore?.["diagnostics.threadSessionLog"]).toHaveLength(100);
+    expect(appStore?.openWorkspaceApp).toBe("cursor");
+    expect(invokeMock).toHaveBeenCalledWith("client_store_write", {
+      store: "app",
+      data: expect.objectContaining({
+        __schemaVersion: 1,
+        "diagnostics.rendererLifecycleLog": expect.arrayContaining([
+          expect.objectContaining({ timestamp: 349 }),
+        ]),
+        "diagnostics.threadSessionLog": expect.arrayContaining([
+          expect.objectContaining({ timestamp: 119 }),
+        ]),
+        openWorkspaceApp: "cursor",
+      }),
+    });
   });
 
   it("writes patch updates with schema metadata while keeping sync cache payload clean", async () => {

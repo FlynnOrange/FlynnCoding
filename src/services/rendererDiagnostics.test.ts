@@ -123,7 +123,7 @@ describe("rendererDiagnostics", () => {
     expect(persistedEntries[199]).toMatchObject({ label: "window/pageshow" });
   });
 
-  it("keeps perf diagnostics in an independent 1000-entry bucket", async () => {
+  it("keeps perf diagnostics in an independent 200-entry bucket", async () => {
     clientStorageMocks.isPreloaded.mockReturnValue(true);
     clientStorageMocks.getClientStoreSync.mockReturnValue([
       ...Array.from({ length: 200 }, (_, index) => ({
@@ -131,7 +131,7 @@ describe("rendererDiagnostics", () => {
         label: `old-${index}`,
         payload: { index },
       })),
-      ...Array.from({ length: 1000 }, (_, index) => ({
+      ...Array.from({ length: 200 }, (_, index) => ({
         timestamp: 1_000 + index,
         label: "perf.web-vital",
         payload: { index },
@@ -139,16 +139,16 @@ describe("rendererDiagnostics", () => {
     ]);
     const diagnostics = await import("./rendererDiagnostics");
 
-    diagnostics.appendRendererPerfDiagnostic("perf.web-vital", { index: 1000 });
+    diagnostics.appendRendererPerfDiagnostic("perf.web-vital", { index: 200 });
 
     const [, , persistedValue] = clientStorageMocks.writeClientStoreValue.mock.calls[0] ?? [];
     expect(Array.isArray(persistedValue)).toBe(true);
     const persistedEntries = persistedValue as Array<{ label: string; payload: { index?: number } }>;
-    expect(persistedEntries).toHaveLength(1200);
-    expect(persistedEntries.filter((entry) => entry.label.startsWith("perf."))).toHaveLength(1000);
+    expect(persistedEntries).toHaveLength(400);
+    expect(persistedEntries.filter((entry) => entry.label.startsWith("perf."))).toHaveLength(200);
     expect(persistedEntries.filter((entry) => !entry.label.startsWith("perf."))).toHaveLength(200);
     expect(persistedEntries.some((entry) => entry.payload.index === 0 && entry.label === "perf.web-vital")).toBe(false);
-    expect(persistedEntries.some((entry) => entry.payload.index === 1000 && entry.label === "perf.web-vital")).toBe(true);
+    expect(persistedEntries.some((entry) => entry.payload.index === 200 && entry.label === "perf.web-vital")).toBe(true);
   });
 
   it("records content-safe client interaction performance diagnostics", async () => {
