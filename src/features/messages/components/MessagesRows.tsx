@@ -361,24 +361,21 @@ function shouldUsePlainTextStreamingSurface(
 function shouldUseLightweightStreamingMarkdown(
   item: Extract<ConversationItem, { kind: "message" }>,
   isStreaming: boolean,
-  activeEngine: MessagesEngine,
-  presentationProfile: PresentationProfile | null | undefined,
   complexity: StreamingMarkdownComplexity,
 ) {
   if (item.role !== "assistant" || !isStreaming) {
     return false;
   }
-  const useStagedMarkdownThrottle =
-    presentationProfile?.useCodexStagedMarkdownThrottle ?? activeEngine === "codex";
-  if (!useStagedMarkdownThrottle) {
-    return false;
-  }
+  // v0.6: all engines default to lightweight streaming for medium+ content.
+  // The staged throttle still controls throttle *tier* selection downstream;
+  // here we only gate the render mode (lightweight vs full ReactMarkdown).
   if (!complexity.trimmedText) {
     return false;
   }
   return (
     complexity.isStructuredHeavy ||
-    complexity.isMedium
+    complexity.isMedium ||
+    complexity.isLarge
   );
 }
 
@@ -1077,8 +1074,6 @@ export const MessageRow = memo(function MessageRow({
     shouldUseLightweightStreamingMarkdown(
       item,
       isStreaming,
-      activeEngine,
-      presentationProfile,
       streamingMarkdownComplexity,
     )
   );

@@ -174,7 +174,7 @@ struct PendingClaudeToolSummary {
 
 const RETRYABLE_PROMPT_TOO_LONG_PREFIX: &str = "__claude_retryable_prompt_too_long__:";
 const AUTO_COMPACT_SIGNAL_SOURCE: &str = "auto_compact_retry";
-const CLAUDE_TEXT_DELTA_COALESCE_WINDOW_MS: u64 = 32;
+const CLAUDE_TEXT_DELTA_COALESCE_WINDOW_MS: u64 = 8;
 const CLAUDE_NON_INTERACTIVE_ENV: &str = "CLAUDE_NON_INTERACTIVE";
 const CLAUDE_CONTEXT_COMMAND_PROBE_COOLDOWN: Duration = Duration::from_secs(120);
 const CLAUDE_CONTEXT_COMMAND_SHORT_PROMPT_MAX_CHARS: usize = 80;

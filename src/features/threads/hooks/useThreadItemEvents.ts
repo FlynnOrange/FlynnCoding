@@ -192,8 +192,8 @@ type RealtimeDeltaOperation =
       turnId?: string | null;
     };
 
-const REALTIME_DELTA_BATCH_FLUSH_MS = 12;
-const NORMALIZED_REALTIME_BATCH_FLUSH_MS = 12;
+const REALTIME_DELTA_BATCH_FLUSH_MS = 0;
+const NORMALIZED_REALTIME_BATCH_FLUSH_MS = 0;
 
 type PendingNormalizedRealtimeOperation = {
   event: NormalizedThreadEvent;

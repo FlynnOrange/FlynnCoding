@@ -48,8 +48,6 @@ import {
   parseReasoning,
 } from "./messagesReasoning";
 import {
-  buildAssistantFinalBoundarySet,
-  buildAssistantFinalWithVisibleProcessSet,
   buildHistoryStickyCandidates,
   resolveActiveStickyHeaderCandidate,
   buildLiveTailWorkingSet,
@@ -1803,50 +1801,6 @@ export const Messages = memo(function Messages({
     }
     setExpandedItems((prev) => collapseExpandedExploreItems(prev, effectiveItems));
   }, [effectiveItems, isThinking, liveAutoExpandedExploreId]);
-  const assistantFinalBoundarySet = useMemo(() => {
-    return buildAssistantFinalBoundarySet(timelinePresentationItems);
-  }, [timelinePresentationItems]);
-  const assistantFinalWithVisibleProcessSet = useMemo(() => {
-    return buildAssistantFinalWithVisibleProcessSet(
-      timelinePresentationItems,
-      assistantFinalBoundarySet,
-    );
-  }, [assistantFinalBoundarySet, timelinePresentationItems]);
-  const assistantLiveTurnFinalBoundarySuppressedSet = useMemo(() => {
-    const ids = new Set<string>();
-    if (!liveAssistantMessageId) {
-      return ids;
-    }
-    let lastUserIndex = -1;
-    for (let index = timelinePresentationItems.length - 1; index >= 0; index -= 1) {
-      const entry = timelinePresentationItems[index];
-      if (entry?.kind === "message" && entry.role === "user") {
-        lastUserIndex = index;
-        break;
-      }
-    }
-    if (lastUserIndex < 0) {
-      return ids;
-    }
-    for (
-      let index = lastUserIndex + 1;
-      index < timelinePresentationItems.length;
-      index += 1
-    ) {
-      const entry = timelinePresentationItems[index];
-      if (
-        entry?.kind === "message" &&
-        entry.role === "assistant" &&
-        entry.isFinal === true &&
-        assistantFinalBoundarySet.has(entry.id) &&
-        (isThinking || entry.id === liveAssistantMessageId)
-      ) {
-        ids.add(entry.id);
-      }
-    }
-    return ids;
-  }, [assistantFinalBoundarySet, isThinking, liveAssistantMessageId, timelinePresentationItems]);
-
   const shouldRenderUserInputNode =
     (activeEngine === "codex" || activeEngine === "claude") &&
     Boolean(legacyOnUserInputSubmit);
@@ -2005,9 +1959,6 @@ export const Messages = memo(function Messages({
           agentTaskNodeByTaskIdRef={agentTaskNodeByTaskIdRef}
           agentTaskNodeByToolUseIdRef={agentTaskNodeByToolUseIdRef}
           approvalNode={approvalNode}
-          assistantFinalBoundarySet={assistantFinalBoundarySet}
-          assistantFinalWithVisibleProcessSet={assistantFinalWithVisibleProcessSet}
-          assistantLiveTurnFinalBoundarySuppressedSet={assistantLiveTurnFinalBoundarySuppressedSet}
           bottomRef={bottomRef}
           claudeDockedReasoningItems={claudeDockedReasoningItems}
           collapseLiveMiddleStepsEnabled={collapseLiveMiddleStepsEnabled}

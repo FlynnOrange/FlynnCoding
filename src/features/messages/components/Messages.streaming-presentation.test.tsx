@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConversationItem } from "../../../types";
 
 const timelineSnapshots = vi.hoisted(() => ({
   entries: [] as Array<{
-    assistantFinalBoundaryIds: string[];
     liveAssistantIsFinal: boolean | null;
     liveAssistantText: string | null;
   }>,
@@ -13,11 +12,9 @@ const timelineSnapshots = vi.hoisted(() => ({
 
 vi.mock("./MessagesTimeline", () => ({
   MessagesTimeline: (props: {
-    assistantFinalBoundarySet: Set<string>;
     liveAssistantItem: Extract<ConversationItem, { kind: "message" }> | null;
   }) => {
     timelineSnapshots.entries.push({
-      assistantFinalBoundaryIds: Array.from(props.assistantFinalBoundarySet),
       liveAssistantIsFinal: props.liveAssistantItem?.isFinal ?? null,
       liveAssistantText: props.liveAssistantItem?.text ?? null,
     });
@@ -109,17 +106,8 @@ describe("Messages streaming presentation contract", () => {
       timelineSnapshots.entries.some(
         (entry) =>
           entry.liveAssistantText === "第一段输出\n\n第二段输出"
-          && entry.liveAssistantIsFinal === true
-          && entry.assistantFinalBoundaryIds.length === 0,
+          && entry.liveAssistantIsFinal === true,
       ),
     ).toBe(true);
-
-    await waitFor(() => {
-      expect(
-        timelineSnapshots.entries.some((entry) =>
-          entry.assistantFinalBoundaryIds.includes("assistant-1")
-        ),
-      ).toBe(true);
-    });
   });
 });

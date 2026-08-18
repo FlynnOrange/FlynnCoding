@@ -11,12 +11,10 @@ import {
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
-import Bell from "lucide-react/dist/esm/icons/bell";
 import Check from "lucide-react/dist/esm/icons/check";
 import ChevronLeft from "lucide-react/dist/esm/icons/chevron-left";
 import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
 import Copy from "lucide-react/dist/esm/icons/copy";
-import Flag from "lucide-react/dist/esm/icons/flag";
 import MessageSquareText from "lucide-react/dist/esm/icons/message-square-text";
 import type {
   AccessMode,
@@ -47,7 +45,7 @@ import { appendRendererDiagnostic } from "../../../services/rendererDiagnostics"
 import { parseReasoning } from "./messagesReasoning";
 import type { RuntimeReconnectRecoveryCallbackResult } from "./runtimeReconnect";
 import {
-  formatCompletedTimeMs,
+  formatDurationMs,
   type HistoryStickyCandidate,
   type MessagesEngine,
   resolveProvenanceEngineLabel,
@@ -80,9 +78,6 @@ type MessagesTimelineProps = {
   agentTaskNodeByTaskIdRef: MutableRefObject<Map<string, HTMLDivElement>>;
   agentTaskNodeByToolUseIdRef: MutableRefObject<Map<string, HTMLDivElement>>;
   approvalNode: ReactNode;
-  assistantFinalBoundarySet: Set<string>;
-  assistantFinalWithVisibleProcessSet: Set<string>;
-  assistantLiveTurnFinalBoundarySuppressedSet: Set<string>;
   bottomRef: RefObject<HTMLDivElement | null>;
   claudeDockedReasoningItems: Array<{
     item: Extract<ConversationItem, { kind: "reasoning" }>;
@@ -196,9 +191,6 @@ export const MessagesTimeline = memo(function MessagesTimeline({
   agentTaskNodeByTaskIdRef,
   agentTaskNodeByToolUseIdRef,
   approvalNode,
-  assistantFinalBoundarySet,
-  assistantFinalWithVisibleProcessSet,
-  assistantLiveTurnFinalBoundarySuppressedSet,
   bottomRef,
   claudeDockedReasoningItems,
   collapseLiveMiddleStepsEnabled,
@@ -450,18 +442,6 @@ export const MessagesTimeline = memo(function MessagesTimeline({
       const itemRenderKey = `message:${renderItem.id}`;
       const isCopied = copiedMessageId === renderItem.id;
       const agentTaskNotification = parseAgentTaskNotification(renderItem.text);
-      const shouldRenderFinalBoundary =
-        renderItem.role === "assistant" &&
-        renderItem.isFinal === true &&
-        assistantFinalBoundarySet.has(renderItem.id) &&
-        !assistantLiveTurnFinalBoundarySuppressedSet.has(renderItem.id);
-      const shouldRenderReasoningBoundary =
-        shouldRenderFinalBoundary && assistantFinalWithVisibleProcessSet.has(renderItem.id);
-      const finalMetaParts: string[] = [];
-      if (typeof renderItem.finalCompletedAt === "number" && renderItem.finalCompletedAt > 0) {
-        finalMetaParts.push(formatCompletedTimeMs(renderItem.finalCompletedAt));
-      }
-      const finalMetaText = finalMetaParts.join(" · ");
       const actionTargetUserMessageId =
         renderItem.role === "assistant"
           ? messageActionTargetByAssistantId.get(renderItem.id) ?? null
@@ -547,24 +527,6 @@ export const MessagesTimeline = memo(function MessagesTimeline({
       };
       return (
         <Fragment key={itemRenderKey}>
-          {shouldRenderReasoningBoundary && (
-            <div className="messages-turn-boundary messages-reasoning-boundary" role="separator">
-              <span className="messages-turn-boundary-label">
-                <span className="messages-turn-boundary-label-content">
-                  <Bell className="messages-turn-boundary-icon" size={13} aria-hidden />
-                  <span>{t("messages.reasoningProcessBoundary")}</span>
-                </span>
-              </span>
-              {finalMetaText && (
-                <span
-                  className="messages-turn-boundary-meta messages-turn-boundary-meta-placeholder"
-                  aria-hidden="true"
-                >
-                  {finalMetaText}
-                </span>
-              )}
-            </div>
-          )}
           <div
             ref={bindMessageNode}
             data-message-anchor-id={renderItem.id}
@@ -607,22 +569,14 @@ export const MessagesTimeline = memo(function MessagesTimeline({
               suppressNoteCardSummaryCard={suppressedUserNoteCardContextMessageIds.has(renderItem.id)}
             />
           </div>
-          {shouldRenderFinalBoundary && (
-            <div className="messages-turn-boundary messages-final-boundary" role="separator">
-              <span className="messages-turn-boundary-label">
-                <span className="messages-turn-boundary-label-content">
-                  <Flag className="messages-turn-boundary-icon" size={13} aria-hidden />
-                  <span>{t("messages.finalMessageBoundary")}</span>
-                </span>
-              </span>
-              {finalMetaText && (
-                <span className="messages-turn-boundary-meta">{finalMetaText}</span>
-              )}
-            </div>
-          )}
           {shouldRenderAssistantActions ? (
             <div className="message-tail-action-row">
               {renderAssistantActions()}
+              {typeof renderItem.finalDurationMs === "number" && renderItem.finalDurationMs > 0 && (
+                <span className="message-duration-meta">
+                  {t("messages.doneIn", { duration: formatDurationMs(renderItem.finalDurationMs) })}
+                </span>
+              )}
             </div>
           ) : null}
         </Fragment>

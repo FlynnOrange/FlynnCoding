@@ -80,7 +80,7 @@ describe("MessagesRows stream mitigation", () => {
       />,
     );
 
-    expect(screen.getByTestId("markdown").getAttribute("data-throttle")).toBe("48");
+    expect(screen.getByTestId("markdown").getAttribute("data-throttle")).toBe("32");
 
     rerender(
       <MessageRow
@@ -472,7 +472,7 @@ describe("MessagesRows stream mitigation", () => {
       />,
     );
 
-    expect(screen.getByTestId("markdown").getAttribute("data-throttle")).toBe("48");
+    expect(screen.getByTestId("markdown").getAttribute("data-throttle")).toBe("32");
     expect(screen.getByTestId("markdown").getAttribute("data-live-render-mode")).toBe(
       "full",
     );

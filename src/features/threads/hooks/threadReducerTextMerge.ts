@@ -682,6 +682,28 @@ function collapseLeadingCompletedSnapshotEcho(value: string) {
 }
 
 export function mergeAgentMessageText(existing: string, delta: string) {
+  // Fast path: the overwhelmingly common case where delta is a pure text
+  // append (Claude's item/agentMessage/delta sends incremental chunks, not
+  // cumulative snapshots). A cumulative snapshot or echo is, by definition,
+  // at least as long as existing — so if delta is significantly shorter than
+  // existing AND doesn't start with a line break (which triggers the CJK
+  // sanitize path), it is overwhelmingly likely to be a pure append.
+  //
+  // We use a ratio threshold (delta < existing * 0.5) rather than a fixed
+  // length so that the fast path engages progressively as existing grows,
+  // while still being conservative for medium-length messages where
+  // snapshot variants are more likely.
+  //
+  // Edge cases fall through to the full merge below.
+  if (
+    existing &&
+    delta &&
+    delta.length * 2 < existing.length &&
+    delta[0] !== "\n" &&
+    delta[0] !== "\r"
+  ) {
+    return existing + delta;
+  }
   const snapshotCandidate = collapseRepeatedAssistantEcho(
     stripLeadingEchoFromSnapshot(
       existing,
