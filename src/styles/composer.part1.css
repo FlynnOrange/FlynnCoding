@@ -542,6 +542,45 @@
   white-space: nowrap;
 }
 
+.engine-health-action-btn {
+  flex: 0 0 auto;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.engine-health-install-btn {
+  background: var(--accent-bg, #3b82f620);
+  color: var(--accent-fg, #3b82f6);
+  border-color: var(--accent-border, #3b82f640);
+}
+
+.engine-health-install-btn:hover {
+  background: var(--accent-bg-hover, #3b82f630);
+}
+
+.engine-health-retry-btn {
+  background: var(--warn-bg, #f59e0b20);
+  color: var(--warn-fg, #f59e0b);
+  border-color: var(--warn-border, #f59e0b40);
+}
+
+.engine-health-retry-btn:hover {
+  background: var(--warn-bg-hover, #f59e0b30);
+}
+
+.engine-health-installing-label {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.7;
+  font-style: italic;
+}
+
 :root[data-theme="light"]
   .composer-inline-select-popup[data-slot="select-list"] {
   background: #ffffff;
@@ -741,6 +780,82 @@
 
 .composer-engine-status-dot.is-fail {
   background: #ef4444;
+}
+
+.provider-health-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.provider-health-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.provider-health-chip.is-static {
+  cursor: default;
+}
+
+.provider-health-chip.is-selected {
+  background: var(--accent-bg, #3b82f620);
+  border-color: var(--accent-border, #3b82f640);
+}
+
+.provider-health-chip:not(.is-static):hover {
+  background: var(--accent-bg-hover, #3b82f615);
+}
+
+.provider-health-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+}
+
+.provider-health-dot--ready {
+  background: #22c55e;
+}
+
+.provider-health-dot--loading {
+  background: #94a3b8;
+  animation: provider-health-pulse 1.5s ease-in-out infinite;
+}
+
+.provider-health-dot--warning {
+  background: #f59e0b;
+}
+
+.provider-health-dot--error {
+  background: #ef4444;
+}
+
+@keyframes provider-health-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.provider-health-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.provider-health-status {
+  opacity: 0.7;
+  white-space: nowrap;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .composer-picker-backdrop {

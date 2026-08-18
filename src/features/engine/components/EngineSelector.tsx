@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Select,
@@ -7,6 +8,7 @@ import {
 } from "../../../components/ui/select";
 import type { EngineType } from "../../../types";
 import type { EngineDisplayInfo } from "../hooks/useEngineController";
+import { useCliInstaller } from "../hooks/useCliInstaller";
 import { EngineIcon } from "./EngineIcon";
 import {
   getEngineAvailabilityStatusKey,
@@ -18,6 +20,7 @@ type EngineSelectorProps = {
   engines: EngineDisplayInfo[];
   selectedEngine: EngineType;
   onSelectEngine: (engine: EngineType) => void;
+  onEngineInstalled?: (engine: EngineType) => void;
   disabled?: boolean;
   showOnlyIfMultiple?: boolean;
   showAllEngines?: boolean;
@@ -25,12 +28,13 @@ type EngineSelectorProps = {
 };
 
 /**
- * Engine selector dropdown component
+ * Engine selector dropdown component with inline install/login actions.
  */
 export function EngineSelector({
   engines,
   selectedEngine,
   onSelectEngine,
+  onEngineInstalled,
   disabled = false,
   showOnlyIfMultiple = true,
   showLabel = false,
@@ -38,6 +42,15 @@ export function EngineSelector({
   opencodeStatusTone,
 }: EngineSelectorProps & { showLabel?: boolean }) {
   const { t } = useTranslation();
+
+  const handleInstallComplete = useCallback(
+    (engine: EngineType) => {
+      onEngineInstalled?.(engine);
+    },
+    [onEngineInstalled],
+  );
+
+  const { installerStates, installEngine } = useCliInstaller(handleInstallComplete);
 
   // Build the list of engines to show
   const engineList = showAllEngines ? engines : engines.filter((e) => e.installed);
@@ -106,6 +119,13 @@ export function EngineSelector({
           const versionLabel = engine.availabilityState === "loading"
             ? null
             : formatEngineVersionLabel(engine);
+          const installerState = installerStates[engine.type];
+          const isInstalling = installerState?.status === "running" || installerState?.status === "planning";
+          const installFailed = installerState?.status === "error";
+          const canInstall = engine.type === "codex" || engine.type === "claude";
+          const showInstallButton = canInstall && !engine.installed && !isInstalling;
+          const showInstallingLabel = canInstall && !engine.installed && isInstalling;
+          const showRetryButton = canInstall && !engine.installed && installFailed;
 
           return (
             <SelectItem
@@ -120,6 +140,37 @@ export function EngineSelector({
                   {versionLabel ? ` (${versionLabel})` : ""}
                   {statusText ? `（${statusText}）` : ""}
                 </span>
+                {showInstallButton && (
+                  <button
+                    type="button"
+                    className="engine-health-action-btn engine-health-install-btn"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      void installEngine(engine.type);
+                    }}
+                  >
+                    {t("workspace.engineHealth.install")}
+                  </button>
+                )}
+                {showInstallingLabel && (
+                  <span className="engine-health-installing-label">
+                    {t("workspace.engineHealth.installing")}
+                  </span>
+                )}
+                {showRetryButton && (
+                  <button
+                    type="button"
+                    className="engine-health-action-btn engine-health-retry-btn"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      void installEngine(engine.type);
+                    }}
+                  >
+                    {t("workspace.engineHealth.retry")}
+                  </button>
+                )}
               </span>
             </SelectItem>
           );

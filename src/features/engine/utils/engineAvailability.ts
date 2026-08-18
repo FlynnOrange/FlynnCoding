@@ -37,7 +37,8 @@ export function isEngineSelectable(
   if (!info.availabilityState) {
     return info.installed;
   }
-  return info.availabilityState === "ready";
+  // version-outdated engines are still selectable (just show a warning)
+  return info.availabilityState === "ready" || info.availabilityState === "version-outdated";
 }
 
 export function getEngineAvailabilityStatusKey(

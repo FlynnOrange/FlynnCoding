@@ -49,7 +49,7 @@ export type EngineDisplayInfo = {
   installed: boolean;
   version: string | null;
   error: string | null;
-  availabilityState?: "loading" | "ready" | "requires-login" | "unavailable";
+  availabilityState?: "loading" | "ready" | "requires-login" | "unavailable" | "version-outdated";
   availabilityLabelKey?: string | null;
 };
 
@@ -86,8 +86,14 @@ function buildAvailableEngines(
       availabilityState = "loading";
       availabilityLabelKey = "workspace.engineStatusLoading";
     } else if (status?.installed) {
-      availabilityState = "ready";
-      availabilityLabelKey = null;
+      const version = status.version ?? null;
+      if (isVersionOutdated(engineType, version)) {
+        availabilityState = "version-outdated";
+        availabilityLabelKey = "workspace.engineHealth.versionOutdated";
+      } else {
+        availabilityState = "ready";
+        availabilityLabelKey = null;
+      }
     }
 
     return {
@@ -132,6 +138,54 @@ const WEB_RUNTIME_DEFAULT_ENGINE: EngineType = "codex";
 const ENGINE_TYPES: EngineType[] = ["claude", "codex", "gemini", "opencode"];
 const ENGINE_SELECTION_STORE = "composer";
 const ENGINE_SELECTION_KEY = "selectedEngine";
+
+/**
+ * Minimum recommended CLI versions. When an installed engine's version is
+ * below this threshold, the availability state becomes "version-outdated"
+ * to nudge the user to update.
+ */
+const ENGINE_MIN_VERSIONS: Partial<Record<EngineType, string>> = {
+  claude: "1.0.0",
+  codex: "0.1.0",
+};
+
+function parseVersionParts(version: string | null): number[] | null {
+  if (!version) {
+    return null;
+  }
+  const parts = version.split(".").map((part) => parseInt(part, 10));
+  if (parts.some((part) => Number.isNaN(part))) {
+    return null;
+  }
+  return parts;
+}
+
+function isVersionOutdated(
+  engine: EngineType,
+  version: string | null,
+): boolean {
+  const minVersion = ENGINE_MIN_VERSIONS[engine];
+  if (!minVersion || !version) {
+    return false;
+  }
+  const current = parseVersionParts(version);
+  const minimum = parseVersionParts(minVersion);
+  if (!current || !minimum) {
+    return false;
+  }
+  const maxLen = Math.max(current.length, minimum.length);
+  for (let i = 0; i < maxLen; i++) {
+    const cur = current[i] ?? 0;
+    const min = minimum[i] ?? 0;
+    if (cur < min) {
+      return true;
+    }
+    if (cur > min) {
+      return false;
+    }
+  }
+  return false;
+}
 const WEB_RUNTIME_INITIAL_STATUSES: EngineStatus[] = [
   {
     engineType: "codex",
@@ -897,6 +951,9 @@ export function useEngineController({
       } else if (nextState === "unavailable") {
         severity = "warning";
         messageKey = "runtimeNotice.engine.unavailable";
+      } else if (nextState === "version-outdated") {
+        severity = "warning";
+        messageKey = "workspace.engineHealth.versionOutdated";
       } else if (
         nextState === "ready" &&
         previousState != null &&
