@@ -736,6 +736,7 @@ export function Sidebar({
     showWorkspaceMenu,
     showWorkspaceSessionMenu,
     showWorktreeMenu,
+    quickCreateSession,
     workspaceMenuState,
     sidebarContextMenuState,
     closeWorkspaceMenu,
@@ -1637,6 +1638,7 @@ export function Sidebar({
         hiddenExitedSessionsCount={exitedSessionVisibility.hiddenExitedCount}
         isCollapsed={isCollapsed}
         onShowWorkspaceMenu={showWorkspaceMenu}
+        onQuickAddSession={quickCreateSession}
         onCreateSessionFolder={handleOpenRootSessionFolderDraft}
         onQuickReloadWorkspaceThreads={onQuickReloadWorkspaceThreads}
         onSelectWorkspace={onSelectWorkspace}
@@ -1671,6 +1673,7 @@ export function Sidebar({
             getPinTimestamp={getPinTimestamp}
             onConnectWorkspace={onConnectWorkspace}
             onShowWorktreeSessionMenu={showWorkspaceSessionMenu}
+            onQuickAddSession={quickCreateSession}
             onQuickReloadWorkspaceThreads={onQuickReloadWorkspaceThreads}
             onSelectWorkspace={onSelectWorkspace}
             onToggleWorkspaceCollapse={onToggleWorkspaceCollapse}
@@ -1802,6 +1805,7 @@ export function Sidebar({
     isThreadPinned,
     hasRunningSessionByProjectId,
     onQuickReloadWorkspaceThreads,
+    quickCreateSession,
     onCancelDeleteConfirm,
     onConfirmDeleteConfirm,
     onConnectWorkspace,

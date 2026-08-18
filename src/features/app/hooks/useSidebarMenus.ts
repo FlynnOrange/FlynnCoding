@@ -20,11 +20,9 @@ import type {
   EngineDisplayInfo,
   EngineRefreshResult,
 } from "../../engine/hooks/useEngineController";
-import {
-  CODEX_DISK_PROVIDER_PROFILE_ID,
-  CODEX_DISK_PROVIDER_PROFILE_NAME,
-  type CodexProviderProfileSelection,
-  type CodexProviderProfileOption,
+import type {
+  CodexProviderProfileSelection,
+  CodexProviderProfileOption,
 } from "../../threads/constants/codexProviderProfiles";
 
 export type WorkspaceMenuIconKind =
@@ -151,7 +149,6 @@ function resolveEngineDisplayName(engineType: EngineType): string {
 export function useSidebarMenus({
   onAddAgent,
   engineOptions = [],
-  enabledEngines,
   onRefreshEngineOptions,
   onAddSharedAgent,
   onAssignNewSessionToFolder,
@@ -173,7 +170,6 @@ export function useSidebarMenus({
   onRenameWorkspaceAlias,
   onAddWorktreeAgent,
   onAddCloneAgent,
-  codexProviderProfiles = [],
 }: SidebarMenuHandlers) {
   const { t } = useTranslation();
   const [workspaceMenuState, setWorkspaceMenuState] =
@@ -494,21 +490,6 @@ export function useSidebarMenus({
     ],
   );
 
-  const isEngineSessionEntryVisible = useCallback(
-    (engineType: EngineType) => {
-      switch (engineType) {
-        case "gemini":
-        case "opencode":
-          return enabledEngines?.[engineType] !== false;
-        case "claude":
-        case "codex":
-        default:
-          return true;
-      }
-    },
-    [enabledEngines],
-  );
-
   const buildSessionMenuGroup = useCallback(
     (
       workspace: WorkspaceInfo,
@@ -521,122 +502,32 @@ export function useSidebarMenus({
         }
         await onAssignNewSessionToFolder?.(workspace.id, threadId, targetFolderId);
       };
-      const runAddAgent = (
-        engine: EngineType,
-        actionOptions?: CodexProviderProfileSelection,
-      ) => {
-        const creationOptions = {
-          ...(targetFolderId ? { folderId: targetFolderId } : {}),
-          ...(actionOptions?.providerProfileId
-            ? { providerProfileId: actionOptions.providerProfileId }
-            : {}),
-          ...(actionOptions?.providerProfile
-            ? { providerProfile: actionOptions.providerProfile }
-            : {}),
-        };
+      const createDefaultSession = async () => {
+        if (onAddSharedAgent) {
+          return onAddSharedAgent(workspace);
+        }
         if (targetFolderId) {
-          return onAddAgent(workspace, engine, creationOptions);
+          return onAddAgent(workspace, "claude", { folderId: targetFolderId });
         }
-        if (actionOptions?.providerProfileId || actionOptions?.providerProfile) {
-          return onAddAgent(workspace, engine, creationOptions);
-        }
-        return onAddAgent(workspace, engine);
+        return onAddAgent(workspace, "claude");
       };
-      const codexProfiles: CodexProviderProfileOption[] = [
-        {
-          id: CODEX_DISK_PROVIDER_PROFILE_ID,
-          name: CODEX_DISK_PROVIDER_PROFILE_NAME,
-          source: "disk",
-        },
-        ...codexProviderProfiles.filter((profile) => profile.source === "managed"),
-      ];
       const actions = [
         {
-          id: "new-session-shared",
-          label: t("sidebar.newSharedSession"),
+          id: "new-session-default",
+          label: t("sidebar.sessionActionsGroup"),
           iconKind: "new-shared",
-          unavailable: !onAddSharedAgent,
+          ...(onAddSharedAgent ? {} : resolveEngineActionMeta(workspace, "claude")),
           onSelect: async () => {
-            const threadId = await onAddSharedAgent?.(workspace);
-            await handleCreatedSession(threadId);
-          },
-        },
-        {
-          id: "new-session-claude",
-          label: t("workspace.engineClaudeCode"),
-          iconKind: "engine-claude",
-          ...resolveEngineActionMeta(workspace, "claude"),
-          onSelect: async () => {
-            const threadId = await runAddAgent("claude");
-            await handleCreatedSession(threadId);
-          },
-        },
-        {
-          id: "new-session-codex",
-          label: t("workspace.engineCodex"),
-          iconKind: "engine-codex",
-          submenuTitle: t("sidebar.codexProviderChoiceTitle"),
-          ...resolveEngineActionMeta(workspace, "codex"),
-          onSelect: async () => {
-            const threadId = await runAddAgent("codex", {
-              providerProfileId: CODEX_DISK_PROVIDER_PROFILE_ID,
-            });
-            await handleCreatedSession(threadId);
-          },
-          children: codexProfiles.map((profile) => ({
-            id: `new-session-codex-provider-${profile.id}`,
-            label: profile.name,
-            badgeLabel:
-              profile.source === "disk"
-                ? t("sidebar.codexProviderDiskConfigLabel")
-                : t("sidebar.codexProviderCustomConfigLabel"),
-            iconKind: "engine-codex" as const,
-            ...resolveEngineActionMeta(workspace, "codex"),
-            onSelect: async () => {
-              const threadId = await runAddAgent("codex", {
-                providerProfileId: profile.id,
-                providerProfile: profile,
-              });
-              await handleCreatedSession(threadId);
-            },
-          })),
-        },
-        {
-          id: "new-session-opencode",
-          label: t("workspace.engineOpenCode"),
-          iconKind: "engine-opencode",
-          ...resolveEngineActionMeta(workspace, "opencode"),
-          onSelect: async () => {
-            const threadId = await runAddAgent("opencode");
-            await handleCreatedSession(threadId);
-          },
-        },
-        {
-          id: "new-session-gemini",
-          label: t("workspace.engineGemini"),
-          iconKind: "engine-gemini",
-          ...resolveEngineActionMeta(workspace, "gemini"),
-          onSelect: async () => {
-            const threadId = await runAddAgent("gemini");
+            const threadId = await createDefaultSession();
             await handleCreatedSession(threadId);
           },
         },
       ] satisfies WorkspaceMenuAction[];
 
-      const visibleActions = actions.filter((action) => {
-        if (action.id === "new-session-opencode") {
-          return isEngineSessionEntryVisible("opencode");
-        }
-        if (action.id === "new-session-gemini") {
-          return isEngineSessionEntryVisible("gemini");
-        }
-        return true;
-      });
-
       return {
         id: "new-session",
         label: t("sidebar.sessionActionsGroup"),
-        actions: visibleActions,
+        actions,
       };
     },
     [
@@ -644,10 +535,18 @@ export function useSidebarMenus({
       onAddAgent,
       onAddSharedAgent,
       onAssignNewSessionToFolder,
-      codexProviderProfiles,
       resolveEngineActionMeta,
-      isEngineSessionEntryVisible,
     ],
+  );
+
+  const quickCreateSession = useCallback(
+    (workspace: WorkspaceInfo) => {
+      if (onAddSharedAgent) {
+        return onAddSharedAgent(workspace);
+      }
+      return onAddAgent(workspace, "claude");
+    },
+    [onAddAgent, onAddSharedAgent],
   );
 
   useEffect(() => {
@@ -1055,6 +954,7 @@ export function useSidebarMenus({
     showWorkspaceMenu,
     showWorkspaceSessionMenu,
     showWorktreeMenu,
+    quickCreateSession,
     workspaceMenuState,
     sidebarContextMenuState,
     closeWorkspaceMenu,

@@ -56,7 +56,8 @@ type WorktreeSectionProps = {
   onToggleThreadPin: (workspaceId: string, threadId: string) => void;
   getPinTimestamp: (workspaceId: string, threadId: string) => number | null;
   onConnectWorkspace: (workspace: WorkspaceInfo) => void;
-  onShowWorktreeSessionMenu: (event: MouseEvent, workspace: WorkspaceInfo) => void;
+  onShowWorktreeSessionMenu?: (event: MouseEvent, workspace: WorkspaceInfo) => void;
+  onQuickAddSession: (workspace: WorkspaceInfo) => void;
   onQuickReloadWorkspaceThreads?: (workspaceId: string) => void;
   onSelectWorkspace: (workspaceId: string) => void;
   onToggleWorkspaceCollapse: (workspaceId: string, collapsed: boolean) => void;
@@ -111,6 +112,7 @@ export function WorktreeSection({
   getPinTimestamp,
   onConnectWorkspace,
   onShowWorktreeSessionMenu,
+  onQuickAddSession,
   onQuickReloadWorkspaceThreads,
   onSelectWorkspace,
   onToggleWorkspaceCollapse,
@@ -267,6 +269,7 @@ export function WorktreeSection({
                 isDeleting={deletingWorktreeIds.has(worktree.id)}
                 onShowWorktreeMenu={onShowWorktreeMenu}
                 onShowWorktreeSessionMenu={onShowWorktreeSessionMenu}
+                onQuickAddSession={onQuickAddSession}
                 onQuickReloadWorkspaceThreads={onQuickReloadWorkspaceThreads}
                 onToggleWorkspaceCollapse={onToggleWorkspaceCollapse}
                 onConnectWorkspace={onConnectWorkspace}

@@ -49,6 +49,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -98,6 +99,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -145,6 +147,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -193,6 +196,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -248,6 +252,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={onToggleWorkspaceCollapse}
@@ -270,7 +275,7 @@ describe("WorktreeSection", () => {
   });
 
   it("renders a new session button for worktrees and does not toggle collapse when clicked", () => {
-    const onShowWorktreeSessionMenu = vi.fn();
+    const onQuickAddSession = vi.fn();
     const onToggleWorkspaceCollapse = vi.fn();
 
     render(
@@ -301,7 +306,8 @@ describe("WorktreeSection", () => {
         onToggleThreadPin={vi.fn()}
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
-        onShowWorktreeSessionMenu={onShowWorktreeSessionMenu}
+        onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={onQuickAddSession}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={onToggleWorkspaceCollapse}
@@ -318,8 +324,8 @@ describe("WorktreeSection", () => {
     });
     fireEvent.click(createSessionButton);
 
-    expect(onShowWorktreeSessionMenu).toHaveBeenCalledTimes(1);
-    expect(onShowWorktreeSessionMenu.mock.calls[0]?.[1]).toEqual(worktree);
+    expect(onQuickAddSession).toHaveBeenCalledTimes(1);
+    expect(onQuickAddSession.mock.calls[0]?.[0]).toEqual(worktree);
     expect(onToggleWorkspaceCollapse).not.toHaveBeenCalled();
   });
 
@@ -367,6 +373,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -425,6 +432,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={onSelectWorkspace}
         onToggleWorkspaceCollapse={onToggleWorkspaceCollapse}
@@ -485,6 +493,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={undefined}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -531,6 +540,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
@@ -585,6 +595,7 @@ describe("WorktreeSection", () => {
         getPinTimestamp={() => null}
         onConnectWorkspace={vi.fn()}
         onShowWorktreeSessionMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}

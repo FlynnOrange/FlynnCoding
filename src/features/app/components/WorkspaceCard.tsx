@@ -27,6 +27,7 @@ type WorkspaceCardProps = {
   hiddenExitedSessionsCount?: number;
   isCollapsed: boolean;
   onShowWorkspaceMenu: (event: MouseEvent, workspace: WorkspaceInfo) => void;
+  onQuickAddSession: (workspace: WorkspaceInfo) => void;
   onCreateSessionFolder?: (workspaceId: string) => void;
   onQuickReloadWorkspaceThreads?: (workspaceId: string) => void;
   onSelectWorkspace: (workspaceId: string) => void;
@@ -49,6 +50,7 @@ export function WorkspaceCard({
   hiddenExitedSessionsCount = 0,
   isCollapsed,
   onShowWorkspaceMenu,
+  onQuickAddSession,
   onCreateSessionFolder,
   onQuickReloadWorkspaceThreads,
   onSelectWorkspace,
@@ -242,7 +244,7 @@ export function WorkspaceCard({
               className="workspace-action-btn"
               onClick={(event) => {
                 event.stopPropagation();
-                onShowWorkspaceMenu(event, workspace);
+                onQuickAddSession(workspace);
               }}
               onDoubleClick={(event) => {
                 event.stopPropagation();

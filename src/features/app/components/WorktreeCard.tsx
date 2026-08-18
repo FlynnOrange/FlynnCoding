@@ -27,7 +27,8 @@ type WorktreeCardProps = {
   hasThreadCursor: boolean;
   isDeleting?: boolean;
   onShowWorktreeMenu: (event: MouseEvent, workspaceId: string) => void;
-  onShowWorktreeSessionMenu: (event: MouseEvent, workspace: WorkspaceInfo) => void;
+  onShowWorktreeSessionMenu?: (event: MouseEvent, workspace: WorkspaceInfo) => void;
+  onQuickAddSession: (workspace: WorkspaceInfo) => void;
   onQuickReloadWorkspaceThreads?: (workspaceId: string) => void;
   onSelectWorkspace: (workspaceId: string) => void;
   onToggleWorkspaceCollapse: (workspaceId: string, collapsed: boolean) => void;
@@ -73,7 +74,8 @@ export function WorktreeCard({
   hasThreadCursor,
   isDeleting = false,
   onShowWorktreeMenu,
-  onShowWorktreeSessionMenu,
+  onShowWorktreeSessionMenu: _onShowWorktreeSessionMenu,
+  onQuickAddSession,
   onQuickReloadWorkspaceThreads,
   onSelectWorkspace,
   onToggleWorkspaceCollapse,
@@ -246,7 +248,7 @@ export function WorktreeCard({
                 className="worktree-create-session-button"
                 onClick={(event) => {
                   event.stopPropagation();
-                  onShowWorktreeSessionMenu(event, worktree);
+                  onQuickAddSession(worktree);
                 }}
                 onDoubleClick={(event) => {
                   event.stopPropagation();

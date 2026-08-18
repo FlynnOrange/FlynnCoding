@@ -176,6 +176,7 @@ describe("useSidebarMenus", () => {
 
   it("shows loading hint when engine detection is still pending", () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.engineOptions = handlers.engineOptions.map((engine) => ({
       ...engine,
       availabilityState: "loading",
@@ -197,7 +198,7 @@ describe("useSidebarMenus", () => {
 
     const claudeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-claude");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(claudeAction?.unavailable).toBe(true);
     expect(claudeAction?.statusLabel).toBe("Checking...");
@@ -205,6 +206,7 @@ describe("useSidebarMenus", () => {
 
   it("rewrites session menu actions after engine availability finishes loading", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.engineOptions = [];
 
     const { result, rerender } = renderHook(
@@ -224,17 +226,19 @@ describe("useSidebarMenus", () => {
 
     const initialClaudeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-claude");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(initialClaudeAction?.unavailable).toBe(true);
 
     await act(async () => {
-      rerender(createHandlers());
+      const refreshed = createHandlers();
+      refreshed.onAddSharedAgent = undefined as never;
+      rerender(refreshed);
     });
 
     const updatedClaudeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-claude");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(updatedClaudeAction?.unavailable).toBe(false);
     expect(updatedClaudeAction?.statusLabel).toBeNull();
@@ -242,12 +246,15 @@ describe("useSidebarMenus", () => {
 
   it("refreshes a single engine action without closing the menu", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.engineOptions = [];
     let rerenderHook:
       | ((nextHandlers: ReturnType<typeof createHandlers>) => void)
       | null = null;
     handlers.onRefreshEngineOptions = vi.fn(async () => {
-      rerenderHook?.(createHandlers());
+      const refreshed = createHandlers();
+      refreshed.onAddSharedAgent = undefined as never;
+      rerenderHook?.(refreshed);
     });
 
     const { result, rerender } = renderHook(
@@ -268,7 +275,7 @@ describe("useSidebarMenus", () => {
 
     const initialClaudeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-claude");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(initialClaudeAction?.unavailable).toBe(true);
     expect(initialClaudeAction?.refreshable).toBe(true);
@@ -280,7 +287,7 @@ describe("useSidebarMenus", () => {
     await waitFor(() => {
       const refreshedClaudeAction = result.current.workspaceMenuState?.groups
         .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === "new-session-claude");
+        ?.actions.find((action) => action.id === "new-session-default");
 
       expect(refreshedClaudeAction?.unavailable).toBe(false);
       expect(refreshedClaudeAction?.statusLabel).toBeNull();
@@ -296,65 +303,63 @@ describe("useSidebarMenus", () => {
     expect(result.current.workspaceMenuState?.workspaceId).toBe(workspace.id);
   });
 
-  it.each([
-    ["claude", "Claude Code", "new-session-claude"],
-    ["codex", "Codex", "new-session-codex"],
-    ["gemini", "Gemini", "new-session-gemini"],
-  ] as const)(
-    "keeps %s refresh result visible before parent engine props rerender",
-    async (engineType, expectedLabel, actionId) => {
-      const handlers = createHandlers();
-      handlers.engineOptions = [];
-      handlers.onRefreshEngineOptions = vi.fn(async () => ({
-        activeEngine: "claude",
-        availableEngines: [
-          {
-            type: engineType as EngineType,
-            displayName: expectedLabel,
-            shortName: expectedLabel,
-            installed: true,
-            version: "1.0.0",
-            error: null,
-            availabilityState: "ready" as const,
-            availabilityLabelKey: null,
-          },
-        ],
-      }));
+  it("keeps claude refresh result visible before parent engine props rerender", async () => {
+    const engineType = "claude" as EngineType;
+    const expectedLabel = "Claude Code";
+    const actionId = "new-session-default";
+    const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
+    handlers.engineOptions = [];
+    handlers.onRefreshEngineOptions = vi.fn(async () => ({
+      activeEngine: "claude",
+      availableEngines: [
+        {
+          type: engineType,
+          displayName: expectedLabel,
+          shortName: expectedLabel,
+          installed: true,
+          version: "1.0.0",
+          error: null,
+          availabilityState: "ready" as const,
+          availabilityLabelKey: null,
+        },
+      ],
+    }));
 
-      const { result } = renderHook(() => useSidebarMenus(handlers));
+    const { result } = renderHook(() => useSidebarMenus(handlers));
 
-      act(() => {
-        const event = {
-          clientX: 160,
-          clientY: 120,
-          preventDefault: vi.fn(),
-          stopPropagation: vi.fn(),
-        } as unknown as Parameters<typeof result.current.showWorkspaceMenu>[0];
-        result.current.showWorkspaceMenu(event, workspace);
-      });
+    act(() => {
+      const event = {
+        clientX: 160,
+        clientY: 120,
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      } as unknown as Parameters<typeof result.current.showWorkspaceMenu>[0];
+      result.current.showWorkspaceMenu(event, workspace);
+    });
 
-      const engineAction = result.current.workspaceMenuState?.groups
-        .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === actionId);
+    const engineAction = result.current.workspaceMenuState?.groups
+      .find((group) => group.id === "new-session")
+      ?.actions.find((action) => action.id === actionId);
 
-      expect(engineAction?.unavailable).toBe(true);
+    expect(engineAction?.unavailable).toBe(true);
 
-      await act(async () => {
-        await engineAction?.onRefresh?.();
-      });
+    await act(async () => {
+      await engineAction?.onRefresh?.();
+    });
 
-      const refreshedAction = result.current.workspaceMenuState?.groups
-        .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === actionId);
+    const refreshedAction = result.current.workspaceMenuState?.groups
+      .find((group) => group.id === "new-session")
+      ?.actions.find((action) => action.id === actionId);
 
-      expect(refreshedAction?.unavailable).toBe(false);
-      expect(refreshedAction?.statusLabel).toBeNull();
-      expect(handlers.onRefreshEngineOptions).toHaveBeenCalledTimes(1);
-    },
-  );
+    expect(refreshedAction?.unavailable).toBe(false);
+    expect(refreshedAction?.statusLabel).toBeNull();
+    expect(handlers.onRefreshEngineOptions).toHaveBeenCalledTimes(1);
+  });
 
   it("does not auto-probe opencode login state when the menu opens or rerenders", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.engineOptions = [];
 
     const { result, rerender } = renderHook(
@@ -372,11 +377,13 @@ describe("useSidebarMenus", () => {
       result.current.showWorkspaceMenu(event, workspace);
     });
 
-    rerender(createHandlers());
+    const refreshedHandlers = createHandlers();
+    refreshedHandlers.onAddSharedAgent = undefined as never;
+    rerender(refreshedHandlers);
 
     const opencodeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(opencodeAction?.unavailable).toBe(false);
     expect(opencodeAction?.statusLabel).toBeNull();
@@ -385,6 +392,7 @@ describe("useSidebarMenus", () => {
 
   it("shows Gemini entry as available in workspace plus menu", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -401,16 +409,16 @@ describe("useSidebarMenus", () => {
     });
 
     const groups = result.current.workspaceMenuState?.groups ?? [];
-    const geminiAction = groups
+    const defaultAction = groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-gemini");
+      ?.actions.find((action) => action.id === "new-session-default");
 
-    expect(geminiAction?.label).toBe("Gemini");
-    expect(geminiAction?.unavailable).toBe(false);
+    expect(defaultAction?.unavailable).toBe(false);
   });
 
   it("hides Gemini and OpenCode session entries when they are disabled in settings", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.enabledEngines = {
       gemini: false,
       opencode: false,
@@ -433,10 +441,12 @@ describe("useSidebarMenus", () => {
 
     expect(sessionActions.map((action) => action.id)).not.toContain("new-session-gemini");
     expect(sessionActions.map((action) => action.id)).not.toContain("new-session-opencode");
+    expect(sessionActions.map((action) => action.id)).toEqual(["new-session-default"]);
   });
 
-  it("labels Codex provider choices by config source", async () => {
+  it("does not add codex provider submenu to the default session action", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() =>
       useSidebarMenus({
         ...handlers,
@@ -460,30 +470,16 @@ describe("useSidebarMenus", () => {
       result.current.showWorkspaceMenu(event, workspace);
     });
 
-    const codexAction = result.current.workspaceMenuState?.groups
+    const defaultAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-codex");
+      ?.actions.find((action) => action.id === "new-session-default");
 
-    expect(codexAction?.submenuTitle).toBe("Provider selection");
-    expect(
-      codexAction?.children?.map((child) => ({
-        id: child.id,
-        badgeLabel: child.badgeLabel,
-      })),
-    ).toEqual([
-      {
-        id: "new-session-codex-provider-__disk__",
-        badgeLabel: "Disk config",
-      },
-      {
-        id: "new-session-codex-provider-provider-openai",
-        badgeLabel: "Custom config",
-      },
-    ]);
+    expect(defaultAction?.children).toBeUndefined();
   });
 
-  it("triggers create action when Gemini entry is clicked", async () => {
+  it("triggers create action when default session entry is clicked", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -499,17 +495,17 @@ describe("useSidebarMenus", () => {
       );
     });
 
-    const geminiAction = result.current.workspaceMenuState?.groups
+    const defaultAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-gemini");
+      ?.actions.find((action) => action.id === "new-session-default");
 
-    expect(geminiAction).toBeTruthy();
+    expect(defaultAction).toBeTruthy();
     act(() => {
-      result.current.onWorkspaceMenuAction(geminiAction!);
+      result.current.onWorkspaceMenuAction(defaultAction!);
     });
 
     expect(handlers.onAddAgent).toHaveBeenCalledTimes(1);
-    expect(handlers.onAddAgent).toHaveBeenCalledWith(workspace, "gemini");
+    expect(handlers.onAddAgent).toHaveBeenCalledWith(workspace, "claude");
   });
 
   it("places archive before size and delete in the thread context menu", async () => {
@@ -929,7 +925,7 @@ describe("useSidebarMenus", () => {
 
     const sharedAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-shared");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(sharedAction).toBeTruthy();
     act(() => {
@@ -967,16 +963,9 @@ describe("useSidebarMenus", () => {
     expect(handlers.onRenameWorkspaceAlias).toHaveBeenCalledWith(workspace);
   });
 
-  it("marks opencode as sign-in required only after manual refresh detects disconnection", async () => {
-    getOpenCodeProviderHealthMock.mockResolvedValueOnce({
-      provider: "openai",
-      connected: false,
-      credentialCount: 0,
-      matched: false,
-      authenticatedProviders: [],
-      error: null,
-    });
+  it("does not probe opencode login state when refreshing the default session action", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -989,42 +978,31 @@ describe("useSidebarMenus", () => {
       result.current.showWorkspaceMenu(event, workspace);
     });
 
-    const opencodeAction = result.current.workspaceMenuState?.groups
+    const defaultAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
-    expect(opencodeAction?.unavailable).toBe(false);
-    expect(opencodeAction?.statusLabel).toBeNull();
+    expect(defaultAction?.unavailable).toBe(false);
+    expect(defaultAction?.statusLabel).toBeNull();
 
     await act(async () => {
-      await opencodeAction?.onRefresh?.();
+      await defaultAction?.onRefresh?.();
     });
 
-    await waitFor(() => {
-      const refreshedAction = result.current.workspaceMenuState?.groups
-        .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === "new-session-opencode");
-      expect(refreshedAction?.unavailable).toBe(true);
-      expect(refreshedAction?.statusLabel).toBe("Sign in required");
-    });
+    expect(getOpenCodeProviderHealthMock).not.toHaveBeenCalled();
   });
 
-  it("manual opencode refresh probes login state once engine refresh reports it installed", async () => {
-    getOpenCodeProviderHealthMock.mockResolvedValueOnce({
-      provider: "openai",
-      connected: false,
-      credentialCount: 0,
-      matched: false,
-      authenticatedProviders: [],
-      error: null,
-    });
+  it("does not probe opencode login state when default action refreshes after engine install", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     handlers.engineOptions = [];
     let rerenderHook:
       | ((nextHandlers: ReturnType<typeof createHandlers>) => void)
       | null = null;
     handlers.onRefreshEngineOptions = vi.fn(async () => {
-      rerenderHook?.(createHandlers());
+      const refreshed = createHandlers();
+      refreshed.onAddSharedAgent = undefined as never;
+      rerenderHook?.(refreshed);
     });
 
     const { result, rerender } = renderHook(
@@ -1043,28 +1021,29 @@ describe("useSidebarMenus", () => {
       result.current.showWorkspaceMenu(event, workspace);
     });
 
-    const opencodeAction = result.current.workspaceMenuState?.groups
+    const defaultAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     await act(async () => {
-      await opencodeAction?.onRefresh?.();
+      await defaultAction?.onRefresh?.();
     });
 
     await waitFor(() => {
       const refreshedAction = result.current.workspaceMenuState?.groups
         .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === "new-session-opencode");
-      expect(refreshedAction?.unavailable).toBe(true);
-      expect(refreshedAction?.statusLabel).toBe("Sign in required");
+        ?.actions.find((action) => action.id === "new-session-default");
+      expect(refreshedAction?.unavailable).toBe(false);
+      expect(refreshedAction?.statusLabel).toBeNull();
     });
 
-    expect(getOpenCodeProviderHealthMock).toHaveBeenCalledTimes(1);
+    expect(getOpenCodeProviderHealthMock).not.toHaveBeenCalled();
   });
 
-  it("does not leave opencode stuck in loading when manual provider health lookup fails", async () => {
-    getOpenCodeProviderHealthMock.mockRejectedValueOnce(new Error("probe failed"));
+  it("does not leave default action stuck in loading when manual refresh fails", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
+    handlers.onRefreshEngineOptions = vi.fn(async () => undefined);
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -1077,33 +1056,26 @@ describe("useSidebarMenus", () => {
       result.current.showWorkspaceMenu(event, workspace);
     });
 
-    const opencodeAction = result.current.workspaceMenuState?.groups
+    const defaultAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     await act(async () => {
-      await opencodeAction?.onRefresh?.();
+      await defaultAction?.onRefresh?.();
     });
 
     await waitFor(() => {
       const refreshedAction = result.current.workspaceMenuState?.groups
         .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === "new-session-opencode");
+        ?.actions.find((action) => action.id === "new-session-default");
       expect(refreshedAction?.unavailable).toBe(false);
       expect(refreshedAction?.statusLabel).toBeNull();
     });
   });
 
-  it("does not let stale opencode health keep disconnected workspaces blocked", async () => {
-    getOpenCodeProviderHealthMock.mockResolvedValueOnce({
-      provider: "openai",
-      connected: false,
-      credentialCount: 0,
-      matched: false,
-      authenticatedProviders: [],
-      error: null,
-    });
+  it("does not block default action when workspace disconnects after opencode health check", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -1114,21 +1086,6 @@ describe("useSidebarMenus", () => {
         stopPropagation: vi.fn(),
       } as unknown as Parameters<typeof result.current.showWorkspaceMenu>[0];
       result.current.showWorkspaceMenu(event, workspace);
-    });
-
-    const opencodeAction = result.current.workspaceMenuState?.groups
-      .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
-
-    await act(async () => {
-      await opencodeAction?.onRefresh?.();
-    });
-
-    await waitFor(() => {
-      const refreshedAction = result.current.workspaceMenuState?.groups
-        .find((group) => group.id === "new-session")
-        ?.actions.find((action) => action.id === "new-session-opencode");
-      expect(refreshedAction?.unavailable).toBe(true);
     });
 
     act(() => {
@@ -1146,7 +1103,7 @@ describe("useSidebarMenus", () => {
 
     const disconnectedAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(disconnectedAction?.unavailable).toBe(false);
     expect(disconnectedAction?.statusLabel).toBeNull();
@@ -1154,6 +1111,7 @@ describe("useSidebarMenus", () => {
 
   it("opens workspace menu without auto-probing opencode health", async () => {
     const handlers = createHandlers();
+    handlers.onAddSharedAgent = undefined as never;
     const { result } = renderHook(() => useSidebarMenus(handlers));
 
     await act(async () => {
@@ -1168,7 +1126,7 @@ describe("useSidebarMenus", () => {
 
     const opencodeAction = result.current.workspaceMenuState?.groups
       .find((group) => group.id === "new-session")
-      ?.actions.find((action) => action.id === "new-session-opencode");
+      ?.actions.find((action) => action.id === "new-session-default");
 
     expect(opencodeAction?.unavailable).toBe(false);
     expect(opencodeAction?.statusLabel).toBeNull();
@@ -1195,11 +1153,7 @@ describe("useSidebarMenus", () => {
     expect(
       result.current.workspaceMenuState?.groups[0]?.actions.map((action) => action.id),
     ).toEqual([
-      "new-session-shared",
-      "new-session-claude",
-      "new-session-codex",
-      "new-session-opencode",
-      "new-session-gemini",
+      "new-session-default",
     ]);
   });
 });

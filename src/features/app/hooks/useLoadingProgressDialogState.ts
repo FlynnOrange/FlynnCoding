@@ -17,7 +17,6 @@ export function useLoadingProgressDialogState() {
   const [hiddenUntilEpoch, setHiddenUntilEpoch] = useState(0);
   const entriesRef = useRef<LoadingProgressDialogEntry[]>([]);
   const nextRequestIdRef = useRef(0);
-  const nextEpochRef = useRef(0);
 
   const updateEntries = useCallback(
     (
@@ -35,21 +34,14 @@ export function useLoadingProgressDialogState() {
   );
 
   const showLoadingProgressDialog = useCallback(
-    (config: LoadingProgressDialogConfig) => {
-      const id = `loading-progress-${Date.now()}-${nextRequestIdRef.current++}`;
-      const epoch = ++nextEpochRef.current;
-      updateEntries((previous) => [
-        ...previous,
-        {
-          id,
-          epoch,
-          title: config.title,
-          message: config.message ?? null,
-        },
-      ]);
-      return id;
+    (_config: LoadingProgressDialogConfig) => {
+      // v0.6: session creation and other quick actions should not block the UI
+      // with a modal dialog. The dialog state machinery is preserved so that
+      // hide/dismiss calls remain no-ops, but no entry is ever pushed — the
+      // LoadingProgressDialog component never renders.
+      return `loading-progress-skip-${nextRequestIdRef.current++}`;
     },
-    [updateEntries],
+    [],
   );
 
   const hideLoadingProgressDialog = useCallback(

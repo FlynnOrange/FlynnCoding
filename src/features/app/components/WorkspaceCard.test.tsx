@@ -36,6 +36,7 @@ describe("WorkspaceCard", () => {
         hiddenExitedSessionsCount={0}
         isCollapsed={false}
         onShowWorkspaceMenu={vi.fn()}
+        onQuickAddSession={vi.fn()}
         onQuickReloadWorkspaceThreads={vi.fn()}
         onSelectWorkspace={vi.fn()}
         onToggleWorkspaceCollapse={vi.fn()}
