@@ -3,7 +3,7 @@ import type { StreamMitigationProfile } from "../../threads/utils/streamLatencyD
 import type { PresentationProfile } from "../presentation/presentationProfile";
 import type { MessagesEngine } from "./messagesRenderUtils";
 
-export const LIVE_ASSISTANT_MARKDOWN_THROTTLE_MS = 48;
+export const LIVE_ASSISTANT_MARKDOWN_THROTTLE_MS = 32;
 
 const CODEX_MEDIUM_STREAMING_THROTTLE_MS = 80;
 const CODEX_LARGE_STREAMING_THROTTLE_MS = 120;

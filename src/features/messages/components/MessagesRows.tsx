@@ -370,7 +370,8 @@ function shouldUseLightweightStreamingMarkdown(
   }
   const useStagedMarkdownThrottle =
     presentationProfile?.useCodexStagedMarkdownThrottle ?? activeEngine === "codex";
-  if (!useStagedMarkdownThrottle) {
+  const useLightweight = presentationProfile?.useLightweightStreamingMarkdown ?? false;
+  if (!useStagedMarkdownThrottle && !useLightweight) {
     return false;
   }
   if (!complexity.trimmedText) {

@@ -395,6 +395,7 @@ describe("Messages", () => {
           assistantMarkdownStreamingThrottleMs: 80,
           reasoningStreamingThrottleMs: 180,
           useCodexStagedMarkdownThrottle: true,
+          useLightweightStreamingMarkdown: true,
         }}
         openTargets={[]}
         selectedOpenAppId=""

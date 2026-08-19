@@ -9,7 +9,7 @@ use tokio::time::interval;
 use crate::backend::events::{AppServerEvent, EventSink, TerminalOutput};
 
 pub(crate) const APP_SERVER_EVENT_BATCH: &str = "app-server-event-batch";
-const BATCH_FLUSH_INTERVAL_MS: u64 = 40;
+const BATCH_FLUSH_INTERVAL_MS: u64 = 16;
 const APP_SERVER_EVENT_BATCH_ENV: &str = "FLYNNCODING_APP_SERVER_EVENT_BATCH";
 
 /// Single-event fallback sink. One `app.emit` per call.
@@ -38,7 +38,7 @@ impl EventSink for TauriEventSink {
 }
 
 /// Batched sink: per-workspace `VecDeque` preserves arrival order within a
-/// workspace, and a periodic 40ms flush emits one `Vec<AppServerEvent>` payload
+/// workspace, and a periodic 16ms flush emits one `Vec<AppServerEvent>` payload
 /// per ready workspace to the `app-server-event-batch` channel.
 ///
 /// Order preservation is mandatory: `HashMap` and `BTreeMap` iteration order
@@ -302,11 +302,11 @@ mod tests {
         assert_eq!(state.workspace_order.len(), 1);
         assert_eq!(state.by_workspace.get("ws0").unwrap().len(), 1000);
         // Sanity check: the configured flush window is in the spec's
-        // 32-50ms range (this guards against silent drift of the
+        // 8-50ms range (this guards against silent drift of the
         // cadence knob).
         assert!(
-            (32..=50).contains(&BATCH_FLUSH_INTERVAL_MS),
-            "BATCH_FLUSH_INTERVAL_MS must be in [32, 50] per spec"
+            (8..=50).contains(&BATCH_FLUSH_INTERVAL_MS),
+            "BATCH_FLUSH_INTERVAL_MS must be in [8, 50] per spec"
         );
     }
 

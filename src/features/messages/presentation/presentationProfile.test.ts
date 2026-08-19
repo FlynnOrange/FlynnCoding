@@ -14,6 +14,7 @@ describe("presentationProfile", () => {
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: true,
+      useLightweightStreamingMarkdown: true,
     });
   });
 
@@ -28,6 +29,7 @@ describe("presentationProfile", () => {
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: false,
+      useLightweightStreamingMarkdown: true,
     });
   });
 
@@ -42,6 +44,7 @@ describe("presentationProfile", () => {
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: false,
+      useLightweightStreamingMarkdown: true,
     });
   });
 
@@ -59,6 +62,7 @@ describe("presentationProfile", () => {
         assistantMarkdownStreamingThrottleMs: 80,
         reasoningStreamingThrottleMs: 180,
         useCodexStagedMarkdownThrottle: false,
+        useLightweightStreamingMarkdown: false,
       });
       expect(resolvePresentationProfile("gemini").engine).toBe("gemini");
     } finally {
@@ -78,6 +82,7 @@ describe("presentationProfile", () => {
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: false,
+      useLightweightStreamingMarkdown: true,
     });
   });
 });

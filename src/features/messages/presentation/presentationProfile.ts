@@ -10,6 +10,7 @@ export type PresentationProfile = {
   assistantMarkdownStreamingThrottleMs: number;
   reasoningStreamingThrottleMs: number;
   useCodexStagedMarkdownThrottle: boolean;
+  useLightweightStreamingMarkdown: boolean;
 };
 
 export function resolvePresentationProfile(
@@ -26,6 +27,7 @@ export function resolvePresentationProfile(
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: false,
+      useLightweightStreamingMarkdown: false,
     };
   }
   if (engine === "codex") {
@@ -38,6 +40,7 @@ export function resolvePresentationProfile(
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: true,
+      useLightweightStreamingMarkdown: true,
     };
   }
   if (engine === "opencode") {
@@ -50,6 +53,7 @@ export function resolvePresentationProfile(
       assistantMarkdownStreamingThrottleMs: 80,
       reasoningStreamingThrottleMs: 180,
       useCodexStagedMarkdownThrottle: false,
+      useLightweightStreamingMarkdown: true,
     };
   }
   return {
@@ -61,5 +65,6 @@ export function resolvePresentationProfile(
     assistantMarkdownStreamingThrottleMs: 80,
     reasoningStreamingThrottleMs: 180,
     useCodexStagedMarkdownThrottle: false,
+    useLightweightStreamingMarkdown: true,
   };
 }
